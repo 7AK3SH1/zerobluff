@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zerobluff"
+version = "1.0.0"
+description = "Offline AI-code lie detector and pre-merge trust gate for Git diffs, PRs, and repositories."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Mohamed S. Sissoko (7AK3SH1)" }]
+dependencies = []
+
+[project.scripts]
+zerobluff = "scripts.zerobluff:main"
+
+[tool.setuptools.packages.find]
+include = ["scripts*"]

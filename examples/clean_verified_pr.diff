@@ -1,0 +1,39 @@
+diff --git a/src/billing.py b/src/billing.py
+new file mode 100644
+--- /dev/null
++++ b/src/billing.py
+@@ -0,0 +1,23 @@
++from .tax import compute_tax
++
++
++def calculate_invoice_total(items: list[dict[str, float]], tax_rate: float) -> dict[str, float]:
++    if tax_rate < 0 or tax_rate > 1:
++        raise ValueError("tax_rate must be between 0 and 1")
++    subtotal = 0.0
++    for item in items:
++        price = float(item["unit_price"])
++        qty = int(item.get("qty", 1))
++        if price < 0 or qty < 0:
++            raise ValueError("Item price and quantity must be non-negative")
++        subtotal += price * qty
++    subtotal = round(subtotal, 2)
++    tax = compute_tax(subtotal, tax_rate)
++    return {"subtotal": subtotal, "tax": tax, "total": round(subtotal + tax, 2)}
+diff --git a/tests/test_billing.py b/tests/test_billing.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_billing.py
+@@ -0,0 +1,14 @@
++import pytest
++from src.billing import calculate_invoice_total
++
++
++def test_calculate_invoice_total_exact():
++    items = [{"unit_price": 49.50, "qty": 2}, {"unit_price": 10.00, "qty": 1}]
++    result = calculate_invoice_total(items, tax_rate=0.10)
++    assert result == {"subtotal": 109.0, "tax": 10.9, "total": 119.9}
++
++
++def test_calculate_invoice_total_rejects_negative_price():
++    with pytest.raises(ValueError, match="non-negative"):
++        calculate_invoice_total([{"unit_price": -5.0, "qty": 1}], tax_rate=0.10)
